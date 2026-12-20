@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="博客后台" />
+  <title>博客写作后台 · aijin.xin</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn hidden" id="btn-back" aria-label="返回文章列表">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>列表</span>
+        </button>
+        <div class="brand" id="brand-title">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>博客后台</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="/" target="_blank" rel="noopener noreferrer" class="text-btn" title="访问博客首页">查看博客</a>
+        <button type="button" class="text-btn hidden" id="btn-logout">退出/更换令牌</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全局提示条（Toast） -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 主内容区 -->
+  <main class="main-container">
+    <!-- ==================== 1. 登录视图 ==================== -->
+    <section id="view-login" class="view view-login">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="login-icon" aria-hidden="true">✍️</div>
+          <h1>欢迎来到博客写作后台</h1>
+          <p class="subtitle">纯网页写作工具，文章直接保存到 GitHub 仓库并自动发布到 <strong>aijin.xin</strong></p>
+        </div>
+
+        <form id="login-form" class="login-form" autocomplete="off">
+          <label for="token-input" class="field-label">GitHub 访问令牌（Fine-grained PAT）</label>
+          <div class="input-with-action">
+            <input
+              type="password"
+              id="token-input"
+              class="input"
+              placeholder="粘贴以 github_pat_ 开头的令牌"
+              required
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+            />
+            <button type="button" class="input-action-btn" id="btn-toggle-token" aria-label="显示或隐藏令牌">显示</button>
+          </div>
+          <p class="field-hint">令牌仅保存在你当前设备的浏览器本地，不会上传到任何第三方服务器。</p>
+          <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-login">
+            <span class="btn-text">验证并进入后台</span>
+          </button>
+        </form>
+
+        <details class="guide-box" open>
+          <summary class="guide-summary">首次使用？查看令牌获取步骤（只需 1 分钟）</summary>
+          <ol class="guide-steps">
+            <li>
+              登录 GitHub，打开
+              <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">
+                Fine-grained personal access tokens 创建页 ↗
+              </a>
+            </li>
+            <li><strong>Token name</strong>：随便起个名字，例如 <code>我的博客后台</code>。</li>
+            <li><strong>Expiration</strong>：选择有效期（推荐选 90 天或更长，到期后再重新生成即可）。</li>
+            <li>
+              <strong>Repository access</strong>：选择 <strong>Only select repositories</strong>，然后勾选仓库
+              <code>JinXin1106/JinXin1106.github.io</code>。
+            </li>
+            <li>
+              展开下方的 <strong>Permissions → Repository permissions</strong>，找到 <strong>Contents</strong>，将权限设为
+              <strong>Read and write</strong>（Metadata 会自动变为只读，保持默认即可）。
+            </li>
+            <li>滑到页面最底部点击绿色按钮 <strong>Generate token</strong>，复制生成的令牌粘贴到上方输入框即可。</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 文章列表视图 ==================== -->
+    <section id="view-list" class="view view-list hidden">
+      <div class="list-header">
+        <div class="list-title-row">
+          <div>
+            <h2>文章管理</h2>
+            <p class="muted-text" id="list-subtitle">正在读取文章...</p>
+          </div>
+          <div class="list-actions">
+            <button type="button" class="btn btn-secondary" id="btn-refresh" title="重新从 GitHub 拉取列表">刷新</button>
+            <button type="button" class="btn btn-primary" id="btn-new-post">+ 写新文章</button>
+          </div>
+        </div>
+
+        <div class="list-controls">
+          <div class="search-wrap">
+            <input type="search" id="search-input" class="input search-input" placeholder="搜索标题、标签、摘要..." />
+          </div>
+          <div class="filter-tabs" role="tablist" aria-label="筛选文章状态">
+            <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">全部 <span class="tab-count" id="count-all">0</span></button>
+            <button type="button" class="filter-tab" data-filter="published" role="tab" aria-selected="false">已发布 <span class="tab-count" id="count-published">0</span></button>
+            <button type="button" class="filter-tab" data-filter="draft" role="tab" aria-selected="false">草稿 <span class="tab-count" id="count-draft">0</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="list-error" class="alert alert-error hidden" role="alert"></div>
+      <div id="list-loading" class="loading-box hidden">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>正在从 GitHub 读取文章列表...</p>
+      </div>
+
+      <div id="post-list" class="post-list"></div>
+      <div id="list-empty" class="empty-state hidden">
+        <p class="empty-title">没有找到匹配的文章</p>
+        <p class="muted-text">试试清空搜索词，或点击右上角「写新文章」开始创作。</p>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 文章编辑视图 ==================== -->
+    <section id="view-editor" class="view view-editor hidden">
+      <!-- 发布成功提示横幅 -->
+      <div id="publish-success-banner" class="alert alert-success hidden" role="status">
+        <div class="success-banner-content">
+          <p class="success-title" id="success-title">已提交到 GitHub，约 1–3 分钟后自动上线</p>
+          <p class="success-desc" id="success-desc"></p>
+          <div class="success-links" id="success-links"></div>
+        </div>
+        <button type="button" class="close-btn" id="btn-close-success" aria-label="关闭提示">×</button>
+      </div>
+
+      <!-- 本地恢复草稿提示 -->
+      <div id="recovery-banner" class="alert alert-info hidden">
+        <span>检测到上次未保存的本地内容，是否恢复？</span>
+        <div class="recovery-actions">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-restore-draft">恢复内容</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-discard-draft">忽略</button>
+        </div>
+      </div>
+
+      <div id="editor-error" class="alert alert-error hidden" role="alert"></div>
+
+      <!-- 标题区 -->
+      <div class="editor-card">
+        <div class="field-group">
+          <label for="field-title" class="field-label">文章标题 <span class="required">*</span></label>
+          <input type="text" id="field-title" class="input input-title" placeholder="输入文章标题，例如：我的第一篇笔记" required />
+        </div>
+
+        <!-- 文章属性（可折叠，方便手机端专注写作） -->
+        <details class="meta-details" id="meta-details" open>
+          <summary class="meta-summary">
+            <span>文章设置（文件名、时间、标签、摘要、草稿）</span>
+            <span class="meta-summary-status" id="meta-summary-status">公开</span>
+          </summary>
+
+          <div class="meta-grid">
+            <div class="field-group">
+              <label for="field-slug" class="field-label">
+                文件名（slug）<span class="required">*</span>
+                <span class="slug-lock-badge hidden" id="slug-lock-badge">已锁定</span>
+              </label>
+              <div class="slug-input-wrap">
+                <span class="slug-prefix">posts/</span>
+                <input type="text" id="field-slug" class="input slug-input" placeholder="post-20261220-1906" spellcheck="false" autocapitalize="off" />
+                <span class="slug-suffix">.md</span>
+              </div>
+              <p class="field-hint" id="slug-hint">仅支持小写英文字母、数字和连字符（-），中文标题会自动生成日期文件名。</p>
+            </div>
+
+            <div class="field-group">
+              <label for="field-date" class="field-label">发布时间（东八区 +08:00）</label>
+              <div class="input-with-action">
+                <input type="text" id="field-date" class="input" placeholder="2026-12-20T19:06:00+08:00" spellcheck="false" />
+                <button type="button" class="input-action-btn" id="btn-now-date" title="填入当前时间">当前</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="field-tags" class="field-label">标签（用逗号分隔）</label>
+              <input type="text" id="field-tags" class="input" placeholder="例如：生活, 读书笔记, Hugo" />
+            </div>
+
+            <div class="field-group">
+              <label for="field-categories" class="field-label">分类（用逗号分隔）</label>
+              <input type="text" id="field-categories" class="input" placeholder="例如：随笔, 技术" />
+            </div>
+
+            <div class="field-group field-full">
+              <label for="field-summary" class="field-label">摘要（可选，显示在文章列表页）</label>
+              <textarea id="field-summary" class="input textarea-summary" rows="2" placeholder="一两句话概括文章内容，留空则由博客自动截取开头"></textarea>
+            </div>
+
+            <div class="switches-row field-full">
+              <label class="switch-item">
+                <input type="checkbox" id="field-draft" />
+                <span class="switch-slider"></span>
+                <span class="switch-text">
+                  <strong>存为草稿</strong>
+                  <small>开启后不会在公开博客中显示</small>
+                </span>
+              </label>
+
+              <label class="switch-item">
+                <input type="checkbox" id="field-showtoc" checked />
+                <span class="switch-slider"></span>
+                <span class="switch-text">
+                  <strong>显示目录</strong>
+                  <small>在文章顶部展示标题大纲</small>
+                </span>
+              </label>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- 正文编辑 & 实时预览区 -->
+      <div class="editor-card editor-workspace">
+        <div class="workspace-header">
+          <div class="toolbar" role="toolbar" aria-label="Markdown 格式工具栏">
+            <button type="button" class="tool-btn" data-action="bold" title="粗体"><strong>B</strong></button>
+            <button type="button" class="tool-btn" data-action="italic" title="斜体"><em>I</em></button>
+            <button type="button" class="tool-btn" data-action="heading" title="二级标题">H2</button>
+            <button type="button" class="tool-btn" data-action="link" title="插入链接">链接</button>
+            <button type="button" class="tool-btn" data-action="inline-code" title="行内代码">代码</button>
+            <button type="button" class="tool-btn" data-action="code-block" title="代码块">代码块</button>
+            <button type="button" class="tool-btn" data-action="quote" title="引用">引用</button>
+            <button type="button" class="tool-btn" data-action="list" title="无序列表">列表</button>
+            <button type="button" class="tool-btn tool-btn-image" id="btn-upload-image" title="上传并插入图片">
+              <span>📷 图片</span>
+            </button>
+            <input type="file" id="image-file-input" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif" />
+          </div>
+
+          <div class="mode-switch" role="tablist" aria-label="编辑与预览切换">
+            <button type="button" class="mode-btn active" data-mode="edit" role="tab">编辑</button>
+            <button type="button" class="mode-btn mode-btn-split" data-mode="split" role="tab">分屏</button>
+            <button type="button" class="mode-btn" data-mode="preview" role="tab">预览</button>
+          </div>
+        </div>
+
+        <div id="upload-status" class="upload-status hidden">
+          <div class="spinner spinner-sm" aria-hidden="true"></div>
+          <span id="upload-status-text">正在上传图片到 GitHub...</span>
+        </div>
+
+        <div class="panes mode-edit" id="editor-panes">
+          <div class="pane pane-edit">
+            <textarea
+              id="field-body"
+              class="body-textarea"
+              placeholder="在这里用 Markdown 开始写作...&#10;&#10;小提示：&#10;- 点击上方「📷 图片」按钮可直接从手机相册或电脑上传图片&#10;- 也可以直接粘贴或拖拽图片到编辑框中"
+            ></textarea>
+          </div>
+          <div class="pane pane-preview">
+            <div class="preview-header-label">实时预览</div>
+            <article id="markdown-preview" class="markdown-body"></article>
+          </div>
+        </div>
+      </div>
+
+      <!-- 危险区（仅编辑已有文章时显示） -->
+      <div id="danger-zone" class="danger-zone hidden">
+        <button type="button" class="btn btn-danger-outline" id="btn-delete-post">删除这篇文章</button>
+      </div>
+
+      <!-- 底部固定操作栏（移动端拇指友好） -->
+      <div class="bottom-bar" id="bottom-bar">
+        <div class="bottom-bar-inner">
+          <div class="bottom-bar-status" id="dirty-indicator">准备就绪</div>
+          <div class="bottom-bar-actions">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-edit">返回</button>
+            <button type="button" class="btn btn-primary" id="btn-save-post">
+              <span class="btn-text" id="save-btn-text">发布文章</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 二次确认弹窗（删除文章 / 退出等） -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title">确认操作</h3>
+      <p id="modal-message" class="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modal-cancel">取消</button>
+        <button type="button" class="btn btn-danger" id="modal-confirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 本地部署的 Markdown 渲染库与 XSS 清理库（无外部 CDN 依赖） -->
+  <script src="./vendor/marked.min.js"></script>
+  <script src="./vendor/purify.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

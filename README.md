@@ -15,6 +15,9 @@ blog-workspace/
 │  ├─ about.md          # 关于页
 │  ├─ archives.md       # 归档页
 │  └─ search.md         # 搜索页
+├─ static/
+│  ├─ admin/            # 网页写作后台（部署后访问 /admin/）
+│  └─ images/           # 后台上传的图片
 ├─ themes/PaperMod/     # 主题（git submodule）
 ├─ archetypes/          # 新建文章的模板
 ├─ hugo.toml            # 站点配置
@@ -23,7 +26,34 @@ blog-workspace/
 └─ new-post.ps1         # 新建文章
 ```
 
-## 日常写作
+## 网页写作后台（推荐，免命令行）
+
+博客内置了纯静态的中文写作后台，支持电脑和手机浏览器直接写文章、传图片、保存草稿和发布上线，不需要安装软件或自建服务器。
+
+- 后台地址：https://aijin.xin/admin/
+
+### 首次使用步骤
+
+1. 在浏览器打开 https://aijin.xin/admin/。
+2. 按页面指引前往 GitHub 生成一个 **Fine-grained Personal Access Token**：
+   - **Repository access**：选择 **Only select repositories** → 勾选 `JinXin1106/JinXin1106.github.io`
+   - **Repository permissions** → **Contents**：设为 **Read and write**（Metadata 保持只读即可）
+3. 复制生成的令牌（以 `github_pat_` 开头）粘贴到后台登录框并点击「验证并进入后台」。
+   - 令牌仅保存在当前浏览器的本地存储（`localStorage`）中，不会上传到任何第三方服务器。
+   - 如需更换或清除，点击后台右上角「退出/更换令牌」。
+
+### 在手机上像 App 一样使用
+
+- **iPhone（Safari）**：打开 https://aijin.xin/admin/ → 点击底部分享按钮 → 选择「添加到主屏幕」。
+- **Android（Chrome / Edge）**：打开 https://aijin.xin/admin/ → 点击右上角菜单 → 选择「添加到主屏幕」或「安装应用」。
+
+### 写作与发布说明
+
+- 点击「+ 写新文章」即可写作，中文标题会自动生成 `post-YYYYMMDD-HHmm` 格式的文件名（可手动修改）。
+- 点击工具栏「📷 图片」可直接从手机相册或电脑上传图片（支持 JPG / PNG / WebP / GIF，单张上限 5MB），会自动上传到 `static/images/` 并在正文光标处插入。
+- 点击底部「发布文章 / 更新文章」提交后，GitHub Actions 会在约 **1–3 分钟**内自动构建并上线；勾选「存为草稿」时文章会保存在仓库但不会在公开网站显示。
+
+## 本地命令行写作
 
 1. 新建文章：
 

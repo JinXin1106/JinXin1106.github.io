@@ -80,13 +80,15 @@ blog-workspace/
    如果 HTTPS 推送要求认证，推荐使用 GitHub CLI（`gh auth login`）或 SSH。
 
 3. 打开仓库的 **Settings → Pages → Build and deployment**，把 **Source** 设为 **GitHub Actions**。
+
+   > **必须先完成这一步**：工作流使用的 `GITHUB_TOKEN` 没有创建 Pages 站点的权限（会报 `Resource not accessible by integration`），所以无法由工作流自动启用。启用后重新运行工作流即可。
 4. 打开仓库的 **Actions** 页面，等待 `Deploy Hugo site to Pages` 工作流运行完成，然后访问它给出的网址。
 
 ### 说明
 
 - 工作流会在构建时自动用 Pages 提供的地址覆盖 `baseURL`，所以 `hugo.toml` 里的占位地址不影响线上访问；改完域名或仓库名后重新跑一次工作流即可。
 - 主题作为 git submodule 记录，工作流已配置 `submodules: recursive`，会随仓库一起拉取。
-- 首次启用 Actions 后，若工作流提示 Pages 未启用或权限不足，按提示在 Settings → Pages 中确认 Source 为 GitHub Actions，并检查 Settings → Actions → General 的 Workflow permissions。
+- 在手动启用 Pages 之前，工作流会在 `Setup Pages` 步骤失败（`Get Pages site failed. Error: Not Found`），这是预期现象；启用后到 Actions 页面点 **Re-run all jobs** 即可。
 - 以后每次 `git push` 到 `main` 都会自动重新发布；也可以在 Actions 页面手动点击 **Run workflow**。
 - 本地 `public/` 与 `.bin/` 已在 `.gitignore` 中，不会被提交。
 

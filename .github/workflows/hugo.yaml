@@ -38,6 +38,8 @@ jobs:
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true   # 若仓库尚未启用 Pages，自动把 Source 设为 GitHub Actions
 
       - name: Build with Hugo
         env:

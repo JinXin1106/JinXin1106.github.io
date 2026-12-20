@@ -60,11 +60,35 @@ blog-workspace/
 - `content/about.md` 里的自我介绍
 - 需要社交图标 / 编辑链接时，取消注释 `hugo.toml` 里对应示例
 
-## 部署到 GitHub Pages（概要）
+## 部署到 GitHub Pages
 
-1. 在 GitHub 新建仓库 `<用户名>.github.io`（或任意仓库名）。
-2. 把本目录推到该仓库的 `main` 分支（themes/PaperMod 会作为 submodule 一起记录）。
-3. 仓库 Settings → Pages → Source 选择 GitHub Actions，添加一个 Hugo 官方推荐的 Pages 工作流即可自动构建发布。
+仓库已内置自动部署工作流：`.github/workflows/hugo.yaml`。推送到 `main` 分支后会自动构建并发布到 GitHub Pages，不需要手动上传 `public/`。
+
+### 首次部署步骤
+
+1. 在 GitHub 新建仓库：
+   - 想用 `https://<用户名>.github.io/` 作为地址：仓库名必须是 `<用户名>.github.io`。
+   - 想用 `https://<用户名>.github.io/<仓库名>/`：仓库名任意即可。
+2. 关联远程仓库并推送（把 `<用户名>`、`<仓库名>` 换成实际值）：
+
+   ```bash
+   cd E:/blog-workspace
+   git remote add origin https://github.com/<用户名>/<仓库名>.git
+   git push -u origin main
+   ```
+
+   如果 HTTPS 推送要求认证，推荐使用 GitHub CLI（`gh auth login`）或 SSH。
+
+3. 打开仓库的 **Settings → Pages → Build and deployment**，把 **Source** 设为 **GitHub Actions**。
+4. 打开仓库的 **Actions** 页面，等待 `Deploy Hugo site to Pages` 工作流运行完成，然后访问它给出的网址。
+
+### 说明
+
+- 工作流会在构建时自动用 Pages 提供的地址覆盖 `baseURL`，所以 `hugo.toml` 里的占位地址不影响线上访问；改完域名或仓库名后重新跑一次工作流即可。
+- 主题作为 git submodule 记录，工作流已配置 `submodules: recursive`，会随仓库一起拉取。
+- 首次启用 Actions 后，若工作流提示 Pages 未启用或权限不足，按提示在 Settings → Pages 中确认 Source 为 GitHub Actions，并检查 Settings → Actions → General 的 Workflow permissions。
+- 以后每次 `git push` 到 `main` 都会自动重新发布；也可以在 Actions 页面手动点击 **Run workflow**。
+- 本地 `public/` 与 `.bin/` 已在 `.gitignore` 中，不会被提交。
 
 ## 常用命令
 

@@ -1,5 +1,5 @@
 # 站点基础配置
-baseURL = 'https://example.com/'   # 部署时改成你的域名或 GitHub Pages 地址
+baseURL = 'https://jinxin1106.github.io/'   # GitHub Pages 正式地址；绑定自定义域名后改成新地址
 defaultContentLanguage = 'zh'
 locale = 'zh-cn'
 title = '我的技术博客'

@@ -1,0 +1,100 @@
+# 站点基础配置
+baseURL = 'https://example.com/'   # 部署时改成你的域名或 GitHub Pages 地址
+defaultContentLanguage = 'zh'
+locale = 'zh-cn'
+title = '我的技术博客'
+theme = 'PaperMod'
+hasCJKLanguage = true
+enableRobotsTXT = true
+enableEmoji = true
+buildDrafts = false
+buildFuture = false
+buildExpired = false
+
+[pagination]
+  pagerSize = 10
+
+[outputs]
+  home = ['HTML', 'RSS', 'JSON']   # JSON 用于站内搜索
+
+[minify]
+  disableXML = true
+  minifyOutput = true
+
+[markup]
+  [markup.highlight]
+    noClasses = false
+    codeFences = true
+    guessSyntax = true
+  [markup.goldmark.renderer]
+    unsafe = true   # 允许在 Markdown 里直接写 HTML
+
+[params]
+  env = 'production'
+  description = '记录技术学习与工程实践的笔记、踩坑和经验总结'
+  keywords = ['博客', '技术', '编程']
+  author = 'jinxin'
+  DateFormat = '2006-01-02'
+  defaultTheme = 'auto'          # auto / light / dark
+  disableThemeToggle = false
+  ShowReadingTime = true
+  ShowWordCount = true
+  ShowShareButtons = true
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+  ShowRssButtonInSectionTermList = true
+  ShowFullTextinRSS = true
+  UseHugoToc = true
+  showToc = true                 # 文章默认显示目录
+  tocopen = false                # 目录默认折叠
+  hidemeta = false
+  hideSummary = false
+
+  # 首页信息（type: post 的 homeInfoParams）
+  [params.homeInfoParams]
+    Title = '你好，我是 jinxin 👋'
+    Content = '这里记录我在技术学习与工程实践中的笔记、踩坑和经验总结。'
+
+  # 站内搜索（配合 content/search.md 和 JSON 输出）
+  [params.search]
+    fields = ['title', 'tags', 'content', 'summary']
+    contentLength = 5000
+
+  # 需要“编辑本页”链接时取消注释并改成你的仓库地址
+  # [params.editPost]
+  #   URL = 'https://github.com/<username>/<repo>/edit/main/content/posts/'
+  #   Text = '编辑本页'
+  #   appendFilePath = true
+
+  # 社交图标示例，按需取消注释
+  # [[params.socialIcons]]
+  #   name = 'github'
+  #   url = 'https://github.com/<username>'
+
+[menu]
+  [[menu.main]]
+    identifier = 'posts'
+    name = '文章'
+    url = '/posts/'
+    weight = 10
+  [[menu.main]]
+    identifier = 'archives'
+    name = '归档'
+    url = '/archives/'
+    weight = 20
+  [[menu.main]]
+    identifier = 'tags'
+    name = '标签'
+    url = '/tags/'
+    weight = 30
+  [[menu.main]]
+    identifier = 'search'
+    name = '搜索'
+    url = '/search/'
+    weight = 40
+  [[menu.main]]
+    identifier = 'about'
+    name = '关于'
+    url = '/about/'
+    weight = 50

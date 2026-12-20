@@ -2,6 +2,9 @@
 
 基于 [Hugo](https://gohugo.io/) + [PaperMod](https://github.com/adityatelange/hugo-PaperMod) 的中文技术博客。
 
+- 线上地址：https://aijin.xin/
+- 仓库：https://github.com/JinXin1106/JinXin1106.github.io
+
 ## 目录结构
 
 ```
@@ -54,7 +57,7 @@ blog-workspace/
 
 ## 发布前需要修改的地方
 
-- `hugo.toml` 里的 `baseURL`：改成你的域名，例如 `https://你的名字.github.io/`
+- `hugo.toml` 里的 `baseURL`：已设为当前域名 `https://aijin.xin/`；以后换域名时同步修改这里，并在 GitHub Pages 设置里更新 Custom domain
 - `hugo.toml` 里的 `title`、`author`、`description`
 - `hugo.toml` 里 `[params.homeInfoParams]` 的标题和简介
 - `content/about.md` 里的自我介绍
